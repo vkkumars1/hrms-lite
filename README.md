@@ -2,6 +2,8 @@
 
 A small HR tool to keep track of people and their daily attendance.
 
+**Live demo:** https://hrms-lite-omega-ten.vercel.app
+
 You can add employees, take a roll call for the whole team in one go, look at each person's history on a calendar, and see how the team is doing on a live dashboard.
 
 ![Dashboard](docs/dashboard.jpg)
@@ -183,14 +185,27 @@ Errors use normal HTTP codes: `404` when something is not found, `409` for dupli
 
 ## Deploy
 
-The `Dockerfile` builds the React app and copies it next to the API. FastAPI then serves both the website and the API from one port, so there is only one thing to deploy.
+**Live:** https://hrms-lite-omega-ten.vercel.app
+
+It runs on Vercel with a Neon Postgres database. `vercel.json` sets up two parts in one project:
+
+- `web`: the React app from `frontend/`
+- `api`: the FastAPI app from `backend/`
+
+Every `/api/...` request goes to FastAPI, everything else goes to React. Vercel sets `DATABASE_URL` for you when you add Neon to the project.
+
+```bash
+vercel link
+vercel integration add neon
+vercel deploy --prod
+```
+
+You can also run it anywhere that supports Docker, using the `Dockerfile`:
 
 ```bash
 docker build -t hrms-lite .
 docker run -p 8000:8000 -e DATABASE_URL=postgresql://user:pass@host:5432/hrms hrms-lite
 ```
-
-Any host that runs a Docker image will work.
 
 ---
 
