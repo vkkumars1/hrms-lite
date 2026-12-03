@@ -1,0 +1,15 @@
+{
+  "name": "hrms-lite",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm:api\" \"npm:web\"",
+    "api": "cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000",
+    "web": "cd frontend && npm run dev",
+    "setup": "cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/python seed.py && cd ../frontend && npm install",
+    "test": "cd backend && .venv/bin/python -m pytest -q",
+    "build": "cd frontend && npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
