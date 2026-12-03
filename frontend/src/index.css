@@ -1,0 +1,150 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    background: theme('colors.paper');
+    color: theme('colors.ink.DEFAULT');
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply font-sans min-h-screen overflow-x-hidden;
+  }
+
+  ::selection {
+    background: theme('colors.lime');
+    color: theme('colors.ink.DEFAULT');
+  }
+
+  /* Visible focus ring only when using the keyboard */
+  :focus-visible {
+    outline: 2px solid theme('colors.ink.DEFAULT');
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Native date input: keep the calendar icon but match our ink color */
+  input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+}
+
+/* ---------- Reusable pieces ---------- */
+@layer components {
+  /* Paper card with a hairline border */
+  .panel {
+    @apply rounded-2xl border border-line bg-card;
+  }
+
+  /* Small uppercase mono label used above sections */
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.14em] text-mute;
+  }
+
+  /* Text inputs, selects and date pickers share one look */
+  .field {
+    @apply h-11 w-full rounded-xl border border-line bg-paper/60 px-3.5 text-[15px] text-ink outline-none transition
+      placeholder:text-mute/70 hover:border-ink/30 focus:border-ink focus:bg-card;
+  }
+
+  .field-error {
+    @apply border-coral focus:border-coral;
+  }
+}
+
+/* ---------- Film grain ----------
+   A tiny SVG noise texture laid over the whole app. It is what makes the
+   flat colors feel like printed paper instead of a plain web page. */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---------- Spotlight card ----------
+   The card stores the mouse position in --x and --y (set from JS)
+   and paints a soft light under the cursor. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--x, -100%) var(--y, -100%), var(--spot, rgba(210, 239, 90, 0.35)), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: -1;
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+/* ---------- Marquee ---------- */
+.marquee {
+  animation: marquee 38s linear infinite;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Skeleton shimmer while data loads */
+.shimmer {
+  background: linear-gradient(90deg, rgba(18, 18, 17, 0.05) 25%, rgba(18, 18, 17, 0.1) 37%, rgba(18, 18, 17, 0.05) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* Hide scrollbars on horizontal chip rows but keep them scrollable */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Lenis smooth scroll needs these to behave */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Respect people who turn animations off in their OS */
+@media (prefers-reduced-motion: reduce) {
+  .grain,
+  .marquee,
+  .shimmer {
+    animation: none;
+  }
+}
